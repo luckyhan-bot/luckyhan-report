@@ -255,7 +255,7 @@ function cover(d){
   return shell(d, 0, `
     ${d.type === "weekly"
       ? `<div class="tagrow"><span class="redtag">주말 다시보기</span><span>${md(d.range[0])}~${md(d.range[1])} 밀린 리포트 ${d.totalReports}건 중 ${d.stocks.length}개</span></div>`
-      : `<div class="tagrow"><span class="redtag">증권사 리포트 10선</span><span>오늘 나온 ${d.totalReports}건 중 3분 요약</span></div>`}
+      : `<div class="tagrow"><span class="redtag">증권사 리포트 ${d.stocks.length}선</span><span>오늘 나온 ${d.totalReports}건 중 3분 요약</span></div>`}
     <div class="hl">${hl}</div>
     ${d.dek ? `<p class="lead">${esc(d.dek)}</p>` : ""}
     <div class="trio">
@@ -264,7 +264,7 @@ function cover(d){
       <div><div class="l">투자의견</div><div class="v num">${esc(ops)}</div></div>
       <div class="r"><div class="l">${d.type === "weekly" ? "현재가 기준" : "기준일 (현재가)"}</div><div class="v num">${d.type === "weekly" ? "각 리포트 전일" : esc(d.basisMD) + " 종가"}</div></div>
     </div>
-    <div style="font-weight:800;font-size:14px;margin-bottom:4px">${d.type === "weekly" ? "다시 볼 " + d.stocks.length + "종목" : "오늘의 10종목"} <span style="color:var(--nightsub);font-weight:600">· 세부업종</span></div>
+    <div style="font-weight:800;font-size:14px;margin-bottom:4px">${d.type === "weekly" ? "다시 볼 " + d.stocks.length + "종목" : "오늘의 " + d.stocks.length + "종목"} <span style="color:var(--nightsub);font-weight:600">· 세부업종</span></div>
     <ul class="clist">${list}</ul>
     <div class="nextcue"><span>업종 지도 → 투자의견 → 종목별 요약 → 총정리</span><b>넘겨보기 →</b></div>`,
     {night: true, foot: `${esc(dotDate(d.date))} 발간 ${esc(brokers(d))} 리포트를 요약·재구성 · 투자 권유가 아닙니다`});
