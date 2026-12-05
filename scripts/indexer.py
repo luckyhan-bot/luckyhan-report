@@ -30,6 +30,8 @@ def build_search(root):
             add('리포트 제목', f"{s['broker']} · {s['title']}")
             add('업종', f"{s.get('sector')} › {s.get('sub')} — {s.get('line', '')}")
             about = s.get('about'); add('어떤 회사?', ' '.join(about) if isinstance(about, list) else about)
+            m = s.get('moat')
+            if m: add('해자', f"{m.get('tag')} — {m.get('why')}")
             add('증권사 결론', s.get('thesis'))
             if s.get('pushed'): add('왜 밀렸나', s['pushed'])
             if s.get('chosen'): add('왜 골랐나', s['chosen'])

@@ -84,7 +84,7 @@ nav.pager{position:sticky;bottom:0;z-index:5;background:var(--bg);display:flex;a
 .op{display:inline-block;font-weight:900;font-size:13px;color:#fff;background:var(--up);padding:2px 9px;border-radius:5px;letter-spacing:.3px}
 .op.HOLD,.op.NR{background:var(--keep)} .op.SELL{background:var(--down)}
 .badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:5px;vertical-align:3px;margin-left:4px;border:1px solid currentColor}
-.badge.AI{color:#5a46c8} .badge.로봇{color:#0b8a7a} .badge.보유,.badge.즐겨찾기{color:#c07a12}
+.badge.AI{color:#5a46c8} .badge.로봇{color:#0b8a7a} .badge.보유,.badge.즐겨찾기{color:#c07a12} .badge.해자{color:#fff;background:#1d6b3a;border-color:#1d6b3a}
 .up{color:var(--up)} .down{color:var(--down)} .keep{color:var(--keep)}
 h1.big{font-size:34px;line-height:1.18;font-weight:900;letter-spacing:-1.2px;margin:6px 0 8px;word-break:keep-all}
 .lead{color:var(--sub);font-size:15px;margin:0 0 16px;word-break:keep-all}
@@ -157,6 +157,8 @@ h1.big{font-size:34px;line-height:1.18;font-weight:900;letter-spacing:-1.2px;mar
 .stat4 .big{font-size:28px}
 .about{background:var(--box);border-radius:14px;padding:12px 14px;font-size:15px;word-break:keep-all}
 .about .k{font-weight:800;font-size:13.5px;margin-bottom:2px}
+.moat{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#e8f4ec;border:1px solid #b9dcc5;font-size:14.5px;word-break:keep-all;color:#173d26}
+.moat .k{display:block;font-weight:800;font-size:13px;color:#1d6b3a;margin-bottom:2px}
 .thesis{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--ink);background:var(--tile);font-size:14.5px;font-weight:600;word-break:keep-all}
 .thesis small{display:block;font-size:12px;color:var(--mute);font-weight:700}
 .sect{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-size:14px;font-weight:800;color:var(--sub)}
@@ -178,6 +180,8 @@ h1.big{font-size:34px;line-height:1.18;font-weight:900;letter-spacing:-1.2px;mar
 .why .p{background:var(--tile);border:1px dashed var(--line)} .why .p .k{color:var(--mute)}
 .why .c{background:#fdecea;border:1px solid #f4c7c2} .why .c .k{color:var(--up)}
 :root[data-theme="dark"] .why .c{background:#3a1c1e;border-color:#5a2a2c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .moat{background:#14281b;border-color:#24503a;color:#cfe8d8}}
+:root[data-theme="dark"] .moat{background:#14281b;border-color:#24503a;color:#cfe8d8}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .why .c{background:#3a1c1e;border-color:#5a2a2c}}
 .orig{display:inline-block;margin-top:10px;font-size:13px;color:var(--sub)}
 
@@ -326,6 +330,7 @@ function stock(d, s, i){
       <div><div class="l">${u != null && u < 0 ? "하락여력" : "상승여력"}</div><div class="v big num ${u == null ? "keep" : u < 0 ? "down" : "up"}">${u == null ? "-" : (u > 0 ? "+" : "") + u.toFixed(1) + "%"}</div></div>
     </div>
     <div class="about"><div class="k" style="color:${c}">어떤 회사?</div>${about}</div>
+    ${s.moat ? `<div class="moat"><span class="k">🛡 해자 · ${esc(s.moat.tag)}</span>${rich(s.moat.why)}</div>` : ""}
     ${s.thesis ? `<div class="thesis"><small>증권사 결론</small>${rich(s.thesis)}</div>` : ""}
     <div class="sect">핵심 포인트</div>
     <ul class="pts">${pts}</ul>

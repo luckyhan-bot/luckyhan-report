@@ -47,6 +47,8 @@ for p in picks:
         badges.append('로봇')
     elif j.get('ai'):
         badges.append('AI')
+    if c.get('moat'):
+        badges.append('해자')
     stocks.append({
         'id': r['id'], 'code': r['code'], 'name': r['name'], 'market': st.get('market'),
         'sector': j.get('sector'), 'sub': j.get('sub'), 'badges': badges, 'reason': p['reason'],
@@ -56,6 +58,7 @@ for p in picks:
         'target': target, 'targetPrev': j.get('target_prev'), 'targetDir': j.get('target_dir') or 'none',
         'price': price, 'upside': round((target / price - 1) * 100, 1) if target and price else None,
         'mcap': st.get('mcapPrev'),
+        'moat': c.get('moat'),
         'line': c['line'], 'about': c['about'], 'thesis': c.get('thesis', ''), 'points': c['points'], 'metrics': c['metrics'], 'risk': c['risk'],
         'url': r['url'], 'pdf': r.get('pdfUrl'),
     })

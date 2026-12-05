@@ -31,11 +31,12 @@ stocks = []
 for rid, c in content['picks'].items():
     r = by_id[rid]
     badges = ['로봇'] if r.get('robot') else ['AI'] if r.get('ai') else []
+    if c.get('moat'): badges.append('해자')
     stocks.append({**{k: r.get(k) for k in ('id', 'code', 'name', 'sector', 'sub', 'broker', 'title', 'date', 'opinion', 'opinionChanged',
                                             'target', 'targetPrev', 'targetDir', 'price', 'upside', 'mcap', 'url', 'pdf')},
                    'badges': badges, 'basis': prev_weekday(r['date']), 'reason': '주말 다시보기',
                    'pushed': c['pushed'], 'chosen': c['chosen'], 'line': c['line'], 'about': c['about'], 'thesis': c.get('thesis', ''),
-                   'points': c['points'], 'metrics': c['metrics'], 'risk': c['risk']})
+                   'points': c['points'], 'metrics': c['metrics'], 'risk': c['risk'], 'moat': c.get('moat')})
 ops, tg = {}, {'up': 0, 'keep': 0, 'down': 0, 'new': 0, 'none': 0}
 for s in stocks:
     ops[s['opinion']] = ops.get(s['opinion'], 0) + 1
