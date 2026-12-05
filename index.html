@@ -164,6 +164,9 @@ h1.big{font-size:34px;line-height:1.18;font-weight:900;letter-spacing:-1.2px;mar
 .about .k{font-weight:800;font-size:13.5px;margin-bottom:2px}
 .moat{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#e8f4ec;border:1px solid #b9dcc5;font-size:14.5px;word-break:keep-all;color:#173d26}
 .moat .k{display:block;font-weight:800;font-size:13px;color:#1d6b3a;margin-bottom:2px}
+.rivals{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px}
+.rivals .k{font-weight:800;font-size:13px;color:var(--sub);margin-right:2px}
+.rivals button{border:1px solid var(--line);background:var(--tile);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:13.5px;cursor:pointer}
 .thesis{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--ink);background:var(--tile);font-size:14.5px;font-weight:600;word-break:keep-all}
 .thesis small{display:block;font-size:12px;color:var(--mute);font-weight:700}
 .sect{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-size:14px;font-weight:800;color:var(--sub)}
@@ -337,6 +340,7 @@ function stock(d, s, i){
     </div>
     <div class="about"><div class="k" style="color:${c}">어떤 회사?</div>${about}</div>
     ${s.moat ? `<div class="moat"><span class="k">🛡 해자 · ${esc(s.moat.tag)}</span>${rich(s.moat.why)}</div>` : ""}
+    ${(s.rivals || []).length ? `<div class="rivals"><span class="k">경쟁사</span>${s.rivals.map(r => `<button data-rival="${esc(r.replace(/\(.*?\)/g, "").trim())}">${esc(r)}</button>`).join("")}</div>` : ""}
     ${s.thesis ? `<div class="thesis"><small>증권사 결론</small>${rich(s.thesis)}</div>` : ""}
     <div class="sect">핵심 포인트</div>
     <ul class="pts">${pts}</ul>
@@ -395,6 +399,8 @@ let st;
 $("deck").addEventListener("scroll", () => { clearTimeout(st); st = setTimeout(() => { const d = $("deck"); const k = Math.round(d.scrollLeft / d.clientWidth); if (k !== CUR) { CUR = k; mark(); window.scrollTo({top: 0}); } }, 80); });
 $("prevCard").onclick = () => CUR <= 0 ? toOlderDay() : go(CUR - 1);
 $("nextCard").onclick = () => CUR >= N - 1 ? toNewerDay() : go(CUR + 1);
+// 경쟁사 칩 → 그 회사 이름으로 검색
+$("deck").addEventListener("click", e => { const r = e.target.closest("[data-rival]"); if (!r) return; e.stopPropagation(); $("q").value = r.dataset.rival; $("q").dispatchEvent(new Event("change")); window.scrollTo({top: 0, behavior: "smooth"}); });
 $("deck").addEventListener("click", e => { const t = e.target.closest("[data-go]"); if (t && !e.target.closest("a")) go(+t.dataset.go); });
 document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; if (e.key === "ArrowRight") CUR >= N - 1 ? toNewerDay() : go(CUR + 1); if (e.key === "ArrowLeft") CUR <= 0 ? toOlderDay() : go(CUR - 1); });
 
