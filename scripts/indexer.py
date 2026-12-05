@@ -33,6 +33,8 @@ def build_search(root):
             m = s.get('moat')
             if m: add('해자', f"{m.get('tag')} — {m.get('why')}")
             if s.get('rivals'): add('경쟁사', ', '.join(s['rivals']))
+            rk = s.get('rank')
+            if rk: add('경쟁 순위', f"{rk['by']}: " + ' > '.join(f'{i + 1}위 {x}' for i, x in enumerate(rk['list'])))
             add('증권사 결론', s.get('thesis'))
             if s.get('pushed'): add('왜 밀렸나', s['pushed'])
             if s.get('chosen'): add('왜 골랐나', s['chosen'])

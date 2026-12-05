@@ -27,7 +27,8 @@ def prev_weekday(d):
         d -= datetime.timedelta(days=1)
     return d.isoformat()
 
-RIVALS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rivals.json'), encoding='utf-8'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rivals import rivals_for
 stocks = []
 for rid, c in content['picks'].items():
     r = by_id[rid]
@@ -37,7 +38,7 @@ for rid, c in content['picks'].items():
                                             'target', 'targetPrev', 'targetDir', 'price', 'upside', 'mcap', 'url', 'pdf')},
                    'badges': badges, 'basis': prev_weekday(r['date']), 'reason': '주말 다시보기',
                    'pushed': c['pushed'], 'chosen': c['chosen'], 'line': c['line'], 'about': c['about'], 'thesis': c.get('thesis', ''),
-                   'points': c['points'], 'metrics': c['metrics'], 'risk': c['risk'], 'moat': c.get('moat'), 'rivals': c.get('rivals') or RIVALS.get(r['code']) or []})
+                   'points': c['points'], 'metrics': c['metrics'], 'risk': c['risk'], 'moat': c.get('moat'), **dict(zip(('rivals', 'rank'), rivals_for(r['code'], r['name'], c.get('rank') or c.get('rivals'))))})
 ops, tg = {}, {'up': 0, 'keep': 0, 'down': 0, 'new': 0, 'none': 0}
 for s in stocks:
     ops[s['opinion']] = ops.get(s['opinion'], 0) + 1

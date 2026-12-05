@@ -37,7 +37,8 @@ def norm_op(s):
 
 prev_day = None
 stocks = []
-RIVALS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rivals.json'), encoding='utf-8'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rivals import rivals_for
 
 for p in picks:
     r, j, c = reports[p['id']], judge.get(p['id'], {}), content['stocks'][str(p['id'])]
@@ -62,7 +63,7 @@ for p in picks:
         'target': target, 'targetPrev': j.get('target_prev'), 'targetDir': j.get('target_dir') or 'none',
         'price': price, 'upside': round((target / price - 1) * 100, 1) if target and price else None,
         'mcap': st.get('mcapPrev'),
-        'moat': c.get('moat'), 'rivals': c.get('rivals') or RIVALS.get(r['code']) or [],
+        'moat': c.get('moat'), **dict(zip(('rivals', 'rank'), rivals_for(r['code'], r['name'], c.get('rank') or c.get('rivals')))),
         'line': c['line'], 'about': c['about'], 'thesis': c.get('thesis', ''), 'points': c['points'], 'metrics': c['metrics'], 'risk': c['risk'],
         'url': r['url'], 'pdf': r.get('pdfUrl'),
     })
