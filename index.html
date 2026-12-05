@@ -57,6 +57,9 @@ header input{height:38px;min-width:0;border:1px solid var(--line);background:var
 #results .grp{padding:8px 14px 4px;font-size:12px;font-weight:800;color:var(--mute);background:var(--box)}
 #results .snip{display:block;font-size:13.5px;color:var(--sub);margin-top:2px;line-height:1.45;word-break:keep-all}
 #results .lab{display:inline-block;font-size:11px;font-weight:800;color:var(--paper);background:var(--sub);border-radius:4px;padding:0 5px;margin-right:4px}
+#results .rhead{position:sticky;top:0;z-index:1;display:flex;justify-content:flex-end;padding:6px 8px 0;background:var(--paper)}
+#results .rhead + .grp{margin-top:0}
+#results button.rclose{display:inline-block;width:auto;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;background:var(--tile);color:var(--ink);border-bottom:1px solid var(--line)}
 #results .sort{display:flex;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line)}
 #results .sort button{display:inline-block;width:auto;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;background:var(--tile);color:var(--ink)}
 #results .sort button.on{background:#1d6b3a;border-color:#1d6b3a;color:#fff}
@@ -489,6 +492,8 @@ function moatList(raw){
   }
   return arr.length ? html : "";
 }
+function closeResults(){ const box = $("results"); box.dataset.top = box.scrollTop; box.style.display = "none"; $("backRes").style.display = "none"; $("q").blur(); }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("results").style.display === "block") closeResults(); });
 function showResults(){ const box = $("results"); if (!box.innerHTML) return; box.style.display = "block"; box.scrollTop = +(box.dataset.top || 0); $("backRes").style.display = "none"; }
 $("q").addEventListener("change", async () => {
   const raw = $("q").value.trim(), q = raw.toLowerCase(), box = $("results");
@@ -504,17 +509,18 @@ $("q").addEventListener("change", async () => {
     terms.push({date, card, name, code, label, text});
   }
   let html = q === "해자" ? moatList(raw) : "";
-  if (q === "해자" && html) { box.style.display = "block"; box.innerHTML = html; box.dataset.q = raw; box.dataset.moat = "1"; box.scrollTop = 0; return; }
+  if (q === "해자" && html) { box.style.display = "block"; box.innerHTML = `<div class="rhead"><button class="rclose" data-close="1">닫기 ✕</button></div>` + html; box.dataset.q = raw; box.dataset.moat = "1"; box.scrollTop = 0; return; }
   box.dataset.moat = "";
   if (names.length) html += `<div class="grp">종목 ${names.length}</div>` + names.slice(0, 20).map(h => `<button data-d="${h.date}" data-c="${h.i + 4}"><b>${esc(h.name)}</b> <small class="num">${esc(h.code)} · ${esc(h.date)}</small></button>`).join("");
   if (terms.length) html += `<div class="grp">'${esc(raw)}' 이(가) 쓰인 곳 ${terms.length}</div>` + terms.slice(0, 40).map(h => `<button data-d="${h.date}" data-c="${h.card}" data-h="1"><b>${esc(h.name)}</b> <small class="num">${h.code ? esc(h.code) + " · " : ""}${esc(h.date)}</small><span class="snip"><span class="lab">${esc(h.label)}</span>${snippet(h.text, raw)}</span></button>`).join("");
   box.style.display = "block";
-  box.innerHTML = html || `<div style="padding:12px;color:var(--sub)">'${esc(raw)}' 이(가) 나온 종목·글이 없어요.</div>`;
+  box.innerHTML = `<div class="rhead"><button class="rclose" data-close="1">닫기 ✕</button></div>` + (html || `<div style="padding:12px;color:var(--sub)">'${esc(raw)}' 이(가) 나온 종목·글이 없어요.</div>`);
   box.dataset.q = raw;
 });
 $("results").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.sort) { MOAT_SORT = b.dataset.sort; $("results").innerHTML = moatList($("results").dataset.q); return; }
+  if (b.dataset.sort) { MOAT_SORT = b.dataset.sort; $("results").innerHTML = `<div class="rhead"><button class="rclose" data-close="1">닫기 ✕</button></div>` + moatList($("results").dataset.q); return; }
+  if (b.dataset.close) { closeResults(); return; }
   const box = $("results"); box.dataset.top = box.scrollTop;
   box.style.display = "none"; $("backRes").style.display = "inline-block";
   history.pushState({card: 1}, "");   // 뒤로가기 → 검색 결과 다시 보기
