@@ -383,7 +383,7 @@ addEventListener("scroll", pinUpdate, {passive: true});
 addEventListener("resize", pinUpdate);
 function mark(){
   [...$("dots").children].forEach((x, i) => x.classList.toggle("on", i === CUR));
-  $("prevCard").disabled = CUR <= 0 && !olderDay(); $("nextCard").disabled = CUR >= N - 1;
+  $("prevCard").disabled = CUR <= 0 && !olderDay(); $("nextCard").disabled = CUR >= N - 1 && !newerDay();
   setTimeout(pinUpdate, 30);
 }
 function go(i){
@@ -394,17 +394,22 @@ function go(i){
 let st;
 $("deck").addEventListener("scroll", () => { clearTimeout(st); st = setTimeout(() => { const d = $("deck"); const k = Math.round(d.scrollLeft / d.clientWidth); if (k !== CUR) { CUR = k; mark(); window.scrollTo({top: 0}); } }, 80); });
 $("prevCard").onclick = () => CUR <= 0 ? toOlderDay() : go(CUR - 1);
-$("nextCard").onclick = () => go(CUR + 1);
+$("nextCard").onclick = () => CUR >= N - 1 ? toNewerDay() : go(CUR + 1);
 $("deck").addEventListener("click", e => { const t = e.target.closest("[data-go]"); if (t && !e.target.closest("a")) go(+t.dataset.go); });
-document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; if (e.key === "ArrowRight") go(CUR + 1); if (e.key === "ArrowLeft") CUR <= 0 ? toOlderDay() : go(CUR - 1); });
+document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; if (e.key === "ArrowRight") CUR >= N - 1 ? toNewerDay() : go(CUR + 1); if (e.key === "ArrowLeft") CUR <= 0 ? toOlderDay() : go(CUR - 1); });
 
 // 첫 장(표지)에서 이전 쪽으로 밀면 → 하루 전 정리로
 const olderDay = () => { if (!INDEX) return null; const ds = INDEX.days.map(x => x.date), i = ds.indexOf(DAY); return i >= 0 && i < ds.length - 1 ? ds[i + 1] : null; };
 function toOlderDay(){ const d = olderDay(); if (d) { openDay(d); toast(`이전 정리(${esc(d)})로 넘어왔어요`); } }
+// 마지막 장에서 다음 쪽으로 밀면 → 다음 날 정리로
+const newerDay = () => { if (!INDEX) return null; const ds = INDEX.days.map(x => x.date), i = ds.indexOf(DAY); return i > 0 ? ds[i - 1] : null; };
+function toNewerDay(){ const d = newerDay(); if (d) { openDay(d); toast(`다음 정리(${esc(d)})로 넘어왔어요`); } }
 let tx = null, ty = 0, t0 = 0;
 $("deck").addEventListener("touchstart", e => { if (e.touches.length !== 1) { tx = null; return; } tx = e.touches[0].clientX; ty = e.touches[0].clientY; t0 = $("deck").scrollLeft; }, {passive: true});
 $("deck").addEventListener("touchend", e => {
   if (tx == null) return; const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+  const max = $("deck").scrollWidth - $("deck").clientWidth;
+  if (CUR === N - 1 && t0 >= max - 2 && $("deck").scrollLeft >= max - 2 && dx < -70 && Math.abs(dx) > Math.abs(dy) * 1.5) return toNewerDay();
   if (CUR === 0 && t0 <= 2 && $("deck").scrollLeft <= 2 && dx > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) toOlderDay();
 }, {passive: true});
 
