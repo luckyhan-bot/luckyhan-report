@@ -539,7 +539,8 @@ $("q").addEventListener("focus", () => { if ($("q").value.trim() && $("q").value
   try { INDEX = await getJSON("data/index.json"); } catch (e) { INDEX = {days: []}; }
   if (!INDEX.days.length) { $("deck").innerHTML = `<section class="slide"><div class="card"><div class="empty">아직 정리된 날짜가 없어요.</div></div></section>`; return; }
   const want = new URLSearchParams(location.search).get("d");
-  openDay(want && INDEX.days.some(x => x.date === want) ? want : INDEX.days[0].date);
+  const ok = want && INDEX.days.some(x => x.date === want), cq = new URLSearchParams(location.search).get("c");
+  openDay(ok ? want : INDEX.days[0].date, ok && cq != null && /^\d+$/.test(cq) ? +cq : null);   // ?d=날짜&c=카드번호 (수급 앱에서 바로가기)
 })();
 </script>
 </body>
