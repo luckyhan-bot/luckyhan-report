@@ -49,6 +49,8 @@ for p in picks:
         badges.append('AI')
     if c.get('moat'):
         badges.append('해자')
+    elif j.get('moat'):
+        print(f"주의: {r['name']}({p['id']}) judge엔 해자 표시가 있는데 content.json에 moat가 없음")
     stocks.append({
         'id': r['id'], 'code': r['code'], 'name': r['name'], 'market': st.get('market'),
         'sector': j.get('sector'), 'sub': j.get('sub'), 'badges': badges, 'reason': p['reason'],

@@ -11,7 +11,7 @@
   1단계 관심 종목: 리포트가 있으면 무조건 포함. 10개 초과 시 목표가 변경 있는 것 우선.
   2단계 AI 관련: 시가총액(전일 종가 기준) 큰 순. 1단계 AI 포함 최대 6개.
          로봇 리포트가 있으면 시총과 관계없이 최소 1개.
-  3단계 나머지: 목표가 변경 > 투자의견 변경 > 업종이 겹치지 않게(같으면 시총 큰 순).
+  3단계 나머지: 해자 기업(judge moat) > 목표가 변경 > 투자의견 변경 > 업종이 겹치지 않게(같으면 시총 큰 순).
   같은 종목 리포트가 여럿이면 하나만(목표가 변경 있는 쪽, 다음은 조회수).
   최근 5일 안에 이미 뽑았던 같은 리포트(종목·증권사·제목 동일)는 제외.
 """
@@ -34,7 +34,8 @@ def info(r):
     s = r.get('stock') or {}
     return {**r, **j, 'mcap': s.get('mcapPrev') or 0,
             'tchg': j.get('target_dir') in ('up', 'down'),
-            'ochg': bool(j.get('opinion_changed'))}
+            'ochg': bool(j.get('opinion_changed')),
+            'moat': bool(j.get('moat'))}
 
 # 최근 5일 안에 이미 뽑았던 리포트(같은 종목·증권사·제목)는 제외 — 하루 늦게 다시 올라온 리포트
 import glob, datetime
@@ -94,15 +95,15 @@ if len(picked) < N:
     if need_robot and len(picked) < N:
         take(robots[0], '로봇 대표')
 
-# 3단계 (AI 관련은 이미 한도를 채웠으면 제외)
+# 3단계: 해자 기업 → 목표가 변경 → 의견 변경 → 업종 다양성 (AI 관련은 이미 한도를 채웠으면 제외)
 while len(picked) < N:
     pool = [r for r in left() if not ((r.get('ai') or r.get('robot')) and n_ai() >= AI_MAX)]
     if not pool:
         break
     used = {r.get('sector') for r in picked}
-    pool.sort(key=lambda r: (not r['tchg'], not r['ochg'], r.get('sector') in used, -r['mcap']))
+    pool.sort(key=lambda r: (not r['moat'], not r['tchg'], not r['ochg'], r.get('sector') in used, -r['mcap']))
     r = pool[0]
-    take(r, '목표가 변경' if r['tchg'] else '투자의견 변경' if r['ochg'] else '업종 다양성')
+    take(r, '해자 기업' if r['moat'] else '목표가 변경' if r['tchg'] else '투자의견 변경' if r['ochg'] else '업종 다양성')
 
 # 뽑히지 않은 리포트: 왜 밀렸는지 기록 (주말 다시보기용)
 chosen_codes = {r['code'] for r in picked}
@@ -119,6 +120,8 @@ for r in map(info, reports):
         sk = '같은 종목의 다른 리포트를 대신 선택'
     elif (r.get('ai') or r.get('robot')) and n_ai() >= AI_MAX:
         sk = f'AI 관련 {AI_MAX}종목 한도가 시가총액 더 큰 종목으로 이미 참'
+    elif r['moat']:
+        sk = '해자 기업이 많아 시가총액 더 큰 해자 기업에 밀림'
     elif r['tchg']:
         sk = '목표가 변경 리포트가 많아 시가총액·업종 순위에서 밀림'
     elif r['ochg']:
