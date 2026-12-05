@@ -25,7 +25,7 @@ def build_search(root):
         x = json.load(open(f, encoding='utf-8'))
         d = x['date']
         for i, s in enumerate(x['stocks']):
-            card = i + 3
+            card = i + 4
             add = lambda label, t: rows.append([d, card, s['name'], s['code'], label, _plain(t)]) if t else None
             add('리포트 제목', f"{s['broker']} · {s['title']}")
             add('업종', f"{s.get('sector')} › {s.get('sub')} — {s.get('line', '')}")

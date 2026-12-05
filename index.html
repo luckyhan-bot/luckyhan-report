@@ -261,7 +261,7 @@ function cover(d){
   const o = d.counts.opinion, t = d.counts.target;
   const ops = ["BUY", "HOLD", "SELL", "NR"].filter(k => o[k]).map(k => `${k === "NR" ? "의견없음" : k} ${o[k]}`).join(" · ");
   const hl = Array.isArray(d.headline) ? `${esc(d.headline[0])}<em>${esc(d.headline[1] || "")}</em>` : esc(d.headline);
-  const list = d.stocks.map((s, i) => `<li data-go="${i + 3}"><span class="dot" style="background:${colorOf(s.sector)}"></span><span class="nm">${esc(s.name)}</span><span class="sb">${d.type === "weekly" ? md(s.date) + " · " : ""}${esc(s.sub)}</span></li>`).join("");
+  const list = d.stocks.map((s, i) => `<li data-go="${i + 4}"><span class="dot" style="background:${colorOf(s.sector)}"></span><span class="nm">${esc(s.name)}</span><span class="sb">${d.type === "weekly" ? md(s.date) + " · " : ""}${esc(s.sub)}</span></li>`).join("");
   return shell(d, 0, `
     ${d.type === "weekly"
       ? `<div class="tagrow"><span class="redtag">주말 다시보기</span><span>${md(d.range[0])}~${md(d.range[1])} 밀린 리포트 ${d.totalReports}건 중 ${d.stocks.length}개</span></div>`
@@ -276,7 +276,7 @@ function cover(d){
     </div>
     <div style="font-weight:800;font-size:14px;margin-bottom:4px">${d.type === "weekly" ? "다시 볼 " + d.stocks.length + "종목" : "오늘의 " + d.stocks.length + "종목"} <span style="color:var(--nightsub);font-weight:600">· 세부업종</span></div>
     <ul class="clist">${list}</ul>
-    <div class="nextcue"><span>업종 지도 → 투자의견 → 종목별 요약 → 총정리</span><b>넘겨보기 →</b></div>`,
+    <div class="nextcue"><span>업종 지도 → 총정리 → 투자의견 → 종목별 요약</span><b>넘겨보기 →</b></div>`,
     {night: true, foot: `${esc(dotDate(d.date))} 발간 ${esc(brokers(d))} 리포트를 요약·재구성 · 투자 권유가 아닙니다`});
 }
 
@@ -287,7 +287,7 @@ function map(d){
   for (const [sec, arr] of tree) {
     const c = colorOf(sec);
     html += `<div class="sblock"><div class="sh" style="background:${c}">${esc(sec)}</div><div class="rows">` +
-      arr.map(([s, i]) => `<div class="srow" data-go="${i + 3}"><div class="nm">${esc(s.name)}${badges(s)}</div><div class="sub" style="color:${c}">${esc(s.sub)}</div><div class="ln">${esc(s.line)}</div></div>`).join("") +
+      arr.map(([s, i]) => `<div class="srow" data-go="${i + 4}"><div class="nm">${esc(s.name)}${badges(s)}</div><div class="sub" style="color:${c}">${esc(s.sub)}</div><div class="ln">${esc(s.line)}</div></div>`).join("") +
       `</div></div>`;
   }
   return shell(d, 1, `<h1 class="big">업종 지도</h1><p class="lead">처음 보는 기업도 이것만 보면 OK — 업종 › 세부업종 › 한 줄 설명</p>${html}`,
@@ -299,7 +299,7 @@ function opinions(d){
   const max = Math.max(10, ...rows.map(([s]) => Math.abs(s.upside || 0)));
   const html = rows.map(([s, i], k) => {
     const [t, c, a] = DIR[s.targetDir] || DIR.none, u = s.upside;
-    return `<div class="orow" data-go="${i + 3}">
+    return `<div class="orow" data-go="${i + 4}">
       <div class="no num">${String(k + 1).padStart(2, "0")}</div>
       <div><div class="nm">${esc(s.name)} <span class="op ${s.opinion}">${opName(s.opinion)}</span></div><div class="pt">${esc(s.sector)} › ${esc(s.sub)}</div></div>
       <div class="tp num">${s.target ? n0(s.target) : "목표가 없음"}${t ? `<small class="${c}">${a} ${t}</small>` : ""}</div>
@@ -307,7 +307,7 @@ function opinions(d){
         `<div class="bar"><i class="${u < 0 ? "neg" : ""}" style="width:${Math.max(2, Math.abs(u) / max * 100)}%"></i></div><span class="pct num ${u < 0 ? "down" : "up"}">${u > 0 ? "+" : ""}${u.toFixed(1)}%</span>`}</div>
     </div>`;
   }).join("");
-  return shell(d, 2, `<h1 class="big">투자의견 한눈에</h1><p class="lead">목표주가 대비 상승여력 순 · 현재가는 ${d.type === "weekly" ? "각 리포트 날짜의 전일" : esc(d.basisMD)} 종가</p>
+  return shell(d, 3, `<h1 class="big">투자의견 한눈에</h1><p class="lead">목표주가 대비 상승여력 순 · 현재가는 ${d.type === "weekly" ? "각 리포트 날짜의 전일" : esc(d.basisMD)} 종가</p>
     <div class="otab">${html}</div>
     <p class="legend">한국 시장 관례대로 <b class="up">빨강 = 상승·상향</b>, <b class="down">파랑 = 하락·하향</b>. 상승여력은 증권사 목표가 기준이라 낙관 편향이 있으니 <b>방향과 근거</b>에 주목하세요.</p>`,
     {foot: `출처: 각 증권사 리포트(${dotDate(d.date)}) · 투자 권유가 아닙니다`});
@@ -350,9 +350,9 @@ function summary(d){
   const sig = d.signals.map((x, k) => `<div class="sbox"><div class="no">${k + 1}</div><div><h3>${rich(x.t)}</h3><p>${rich(x.d)}</p></div></div>`).join("");
   const so = (d.standouts || []).map(x => {
     const i = d.stocks.findIndex(s => s.code === x.code), dir = x.dir === "up" ? `<span class="up">▲</span> ` : x.dir === "down" ? `<span class="down">▼</span> ` : "";
-    return `<div class="so" ${i >= 0 ? `data-go="${i + 3}"` : ""}><div class="t">${esc(x.tag)}</div><div class="n">${dir}${esc(x.name)}</div><div class="x">${esc(x.note)}</div></div>`;
+    return `<div class="so" ${i >= 0 ? `data-go="${i + 4}"` : ""}><div class="t">${esc(x.tag)}</div><div class="n">${dir}${esc(x.name)}</div><div class="x">${esc(x.note)}</div></div>`;
   }).join("");
-  return shell(d, N - 1, `<div style="color:#ff5a4f;font-weight:800;font-size:15px">총정리</div>
+  return shell(d, 2, `<div style="color:#ff5a4f;font-weight:800;font-size:15px">총정리</div>
     <h1 class="big">${d.type === "weekly" ? "밀렸던 리포트에서 읽히는 " + d.signals.length + "가지" : "리포트 " + d.stocks.length + "개에서 읽히는 " + d.signals.length + "가지 시그널"}</h1>${sig}${so ? `<div class="sogrid">${so}</div>` : ""}`,
     {night: true, foot: `본 콘텐츠는 ${dotDate(d.date)} 발간된 ${esc(brokers(d))} 리포트를 요약·재구성한 것으로 투자 권유가 아닙니다. 수치는 각 증권사 추정치이며, 투자 판단과 책임은 투자자 본인에게 있습니다.`});
 }
@@ -361,7 +361,7 @@ function render(d){
   const [, m, dd] = d.basis.split("-"); d.basisMD = `${+m}/${+dd}`;
   N = d.stocks.length + 4;
   const deck = $("deck");
-  deck.innerHTML = cover(d) + map(d) + opinions(d) + d.stocks.map((s, k) => stock(d, s, k + 3)).join("") + summary(d);
+  deck.innerHTML = cover(d) + map(d) + summary(d) + opinions(d) + d.stocks.map((s, k) => stock(d, s, k + 4)).join("");
   $("dots").innerHTML = Array.from({length: N}, () => "<i></i>").join("");
   deck.scrollLeft = 0; CUR = 0; mark();
 }
@@ -419,7 +419,7 @@ async function openDay(date, card){
   try {
     const d = await getJSON(`data/${date}.json`);
     DAY = date; $("dateIn").value = date; render(d); navBtns(); toast("");
-    if (card != null) setTimeout(() => { go(card < 0 ? N - 1 : card); if (HL) highlight(card < 0 ? N - 1 : card, HL); }, 50);
+    if (card != null) setTimeout(() => { go(card < 0 ? 2 : card); if (HL) highlight(card < 0 ? 2 : card, HL); }, 50);
   } catch (e) {
     toast(`${esc(date)} 정리가 없어요 (주말·휴장일이거나 정리 전). 최근: ${INDEX.days.slice(0, 4).map(x => x.date).join(", ")}`);
     $("dateIn").value = DAY || "";
@@ -490,7 +490,7 @@ $("q").addEventListener("change", async () => {
   let html = q === "해자" ? moatList(raw) : "";
   if (q === "해자" && html) { box.style.display = "block"; box.innerHTML = html; box.dataset.q = raw; box.dataset.moat = "1"; box.scrollTop = 0; return; }
   box.dataset.moat = "";
-  if (names.length) html += `<div class="grp">종목 ${names.length}</div>` + names.slice(0, 20).map(h => `<button data-d="${h.date}" data-c="${h.i + 3}"><b>${esc(h.name)}</b> <small class="num">${esc(h.code)} · ${esc(h.date)}</small></button>`).join("");
+  if (names.length) html += `<div class="grp">종목 ${names.length}</div>` + names.slice(0, 20).map(h => `<button data-d="${h.date}" data-c="${h.i + 4}"><b>${esc(h.name)}</b> <small class="num">${esc(h.code)} · ${esc(h.date)}</small></button>`).join("");
   if (terms.length) html += `<div class="grp">'${esc(raw)}' 이(가) 쓰인 곳 ${terms.length}</div>` + terms.slice(0, 40).map(h => `<button data-d="${h.date}" data-c="${h.card}" data-h="1"><b>${esc(h.name)}</b> <small class="num">${h.code ? esc(h.code) + " · " : ""}${esc(h.date)}</small><span class="snip"><span class="lab">${esc(h.label)}</span>${snippet(h.text, raw)}</span></button>`).join("");
   box.style.display = "block";
   box.innerHTML = html || `<div style="padding:12px;color:var(--sub)">'${esc(raw)}' 이(가) 나온 종목·글이 없어요.</div>`;
@@ -504,7 +504,7 @@ $("results").addEventListener("click", e => {
   history.pushState({card: 1}, "");   // 뒤로가기 → 검색 결과 다시 보기
   HL = b.dataset.h ? $("results").dataset.q : "";
   const c = +b.dataset.c;
-  if (b.dataset.d === DAY) { go(c < 0 ? N - 1 : c); if (HL) highlight(c < 0 ? N - 1 : c, HL); }
+  if (b.dataset.d === DAY) { go(c < 0 ? 2 : c); if (HL) highlight(c < 0 ? 2 : c, HL); }
   else openDay(b.dataset.d, c);
 });
 
