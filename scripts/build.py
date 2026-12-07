@@ -44,7 +44,7 @@ for p in picks:
     r, j, c = reports[p['id']], judge.get(p['id'], {}), content['stocks'][str(p['id'])]
     st = r.get('stock') or {}
     price = r.get('reportPrice') or st.get('prevClose')
-    target = r.get('target')
+    target = j.get('target') or r.get('target')   # 네이버에 목표가가 비어 있으면 judge에 PDF 값
     badges = (['보유'] if p['hold'] else []) + (['즐겨찾기'] if p['fav'] and not p['hold'] else [])
     if j.get('robot'):
         badges.append('로봇')
