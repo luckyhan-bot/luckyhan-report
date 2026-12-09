@@ -414,8 +414,8 @@
    "url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654827",
    "pdf": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654827",
    "readCount": null,
-   "picked": true,
-   "reason": "보안 이슈로 추가(오늘만 11개)"
+   "picked": false,
+   "reason": "제외: 12/8에 이미 다룬 같은 리포트(메리츠 '보안 테마의 찐 수혜주') 재게시"
   }
  ]
 }
