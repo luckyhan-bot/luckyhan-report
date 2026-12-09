@@ -102,4 +102,7 @@ git add data && git commit -m "weekly S" && git pull --rebase && git push origin
 - `build.py`·`build_weekly.py` 끝에서 `scripts/prices.py`가 돌아 `../luckyhan-app/px/*.json`(수급 정리 앱이 모으는 전 종목 일별 시세, 읽기만 함)에서 리포트에 나온 종목의 최근 120거래일 종가를 `data/px.json`으로 만든다.
 - 카드에 6개월 종가 선 + 리포트 당시가(점·세로 점선) + 현재가(빨간 점) + 목표가(주황 점선) + 현재가→목표가 화살표와 '지금 기준 상승여력'을 그린다. 지난 날짜 카드도 매일 최신 시세로 갱신된다.
 - 코넥스 등 앱에 시세가 없는 종목은 차트가 안 나온다. luckyhan-app이 없으면 px.json을 그대로 둔다.
-- `data/px.json`도 매일 `data/`와 함께 커밋한다.
+- 차트 위에 이동평균 배열(5·20·60·120일선: 정배열=정, 역배열=역, 그 외 혼조)과 52주 최고·최저(현재가 대비 %)를 표시한다.
+- 52주 값은 `build.py`·`build_weekly.py` 끝에서 `node scripts/w52.js`가 네이버 모바일 종목 페이지의 KRX 52주 최고·최저(수정주가, 장중)를 읽어 `data/w52.json`에 저장한다(약 1~2분, 실패한 종목은 어제 값 유지).
+- 무상증자·분할로 시세가 끊긴 종목은 `scripts/adjust.json`에 [권리락일, 비율, 메모]를 넣으면 이어 붙는다. 없으면 단절 이전 구간을 숨긴다.
+- `data/px.json`·`data/w52.json`도 매일 `data/`와 함께 커밋한다.

@@ -56,3 +56,10 @@ print('저장:', f'data/{sat}.json', '| 카드', len(stocks), '| 날짜 수', le
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from prices import build as build_prices
 build_prices()
+
+# 52주 최고·최저(네이버) → data/w52.json  (실패해도 리포트 빌드는 끝난 상태)
+import subprocess
+try:
+    subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'w52.js')], timeout=600, check=False)
+except Exception as e:
+    print('52주 갱신 실패:', e)

@@ -173,6 +173,11 @@ h1.big{font-size:34px;line-height:1.18;font-weight:900;letter-spacing:-1.2px;mar
 .pchart .ph b{color:var(--ink);font-size:14px}
 .pchart .ph .u b{font-size:15px}
 .pchart .ph .u b.up{color:var(--up)} .pchart .ph .u b.down{color:var(--down)} .pchart .ph .u b.keep{color:var(--keep)}
+.pchart .al{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;color:var(--sub);font-weight:500}
+.pchart .al i{font-style:normal;font-weight:900;font-size:12.5px;color:#fff;border-radius:5px;padding:1px 7px}
+.pchart .al i.j{background:var(--up)} .pchart .al i.y{background:var(--down)} .pchart .al i.h{background:var(--keep)}
+.pchart .w52{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:12px;color:var(--sub)}
+.pchart .w52 b{color:var(--ink);font-size:12.5px}
 .pchart svg{display:block;width:100%;height:auto;margin-top:4px;overflow:visible}
 .pchart .ax{font-size:10px;fill:var(--sub)}
 .pchart .lb{font-size:10.5px;font-weight:800;paint-order:stroke;stroke:var(--tile);stroke-width:3px;stroke-linejoin:round}
@@ -381,9 +386,10 @@ function summary(d){
 }
 
 // 카드 주가 차트: 수급 정리 앱(luckyhan-app) 일별 종가 6개월 + 리포트 당시가·현재가·목표가·상승여력 표시
-let PX = null;
+let PX = null, W52 = null;
 function pxChart(el){
-  const cs = PX && PX.c[el.dataset.code]; if (!cs) return "";
+  const cs = PX && PX.c[el.dataset.code];
+  if (!cs) { const w = w52Line(el.dataset.code, 0); return w ? `<div class="ph"><div><b>52주 가격대</b>${w}</div></div><div class="pf">시세 차트 없음(코넥스 등) · 네이버 KRX 장중 기준</div>` : ""; }
   const D = PX.dates, tg = +el.dataset.target || 0, rp = +el.dataset.price || 0;
   const pts = cs.map((v, i) => [i, v]).filter(p => p[1]); if (pts.length < 5) return "";
   const last = pts[pts.length - 1][1], b = (el.dataset.basis || "").replace(/-/g, "");
@@ -420,12 +426,26 @@ function pxChart(el){
   g += `<circle cx="${xe.toFixed(1)}" cy="${y(last).toFixed(1)}" r="4" fill="var(--up)"/>`
      + `<text class="lb" x="${xr}" y="${(yc + 4).toFixed(1)}" fill="var(--ink)">현재 ${n0(last)}</text>`;
   const since = rp ? (last / rp - 1) * 100 : null;
-  return `<div class="ph"><b>주가 6개월</b><span class="u">${tg ? `지금 기준 ${up < 0 ? "하락" : "상승"}여력 <b class="${uc}">${up > 0 ? "+" : ""}${up.toFixed(1)}%</b>` : "목표가 미제시"}</span></div>
+  // 이동평균 배열: 5>20>60(>120)일선 = 정배열, 반대 = 역배열, 그 외 혼조
+  const vs = pts.map(p => p[1]), ma = n => vs.length >= n ? vs.slice(-n).reduce((a, b) => a + b, 0) / n : null;
+  const ms = [5, 20, 60, 120].map(n => [n, ma(n)]).filter(m => m[1] != null);
+  let al = "";
+  if (ms.length >= 3) {
+    const v = ms.map(m => m[1]), j = v.every((x, k) => !k || v[k - 1] > x), yy = v.every((x, k) => !k || v[k - 1] < x);
+    const cmp = ms.map(m => m[0] + "일").join(j ? " > " : yy ? " < " : " · ");
+    al = `<div class="al"><i class="${j ? "j" : yy ? "y" : "h"}">${j ? "정" : yy ? "역" : "혼조"}</i>${j ? `정배열 · ${cmp}선` : yy ? `역배열 · ${cmp}선` : `이동평균 ${ms.map(m => m[0]).join("·")}일선 엇갈림`}</div>`;
+  }
+  return `<div class="ph"><b>주가 6개월</b><span class="u">${tg ? `지금 기준 ${up < 0 ? "하락" : "상승"}여력 <b class="${uc}">${up > 0 ? "+" : ""}${up.toFixed(1)}%</b>` : "목표가 미제시"}</span></div>${al}${w52Line(el.dataset.code, last)}
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(el.dataset.code)} 주가 차트">${g}</svg>
-    <div class="pf">${md8(D[D.length - 1])} 종가${rp && since != null ? ` · 리포트 이후 <b class="${since < 0 ? "down" : "up"}">${since >= 0 ? "+" : ""}${since.toFixed(1)}%</b>` : ""} · 수급앱 시세 · <span style="color:#E08A00">┄</span> 목표가</div>`;
+    <div class="pf">${md8(D[D.length - 1])} 종가${rp && since != null ? ` · 리포트 이후 <b class="${since < 0 ? "down" : "up"}">${since >= 0 ? "+" : ""}${since.toFixed(1)}%</b>` : ""} · 수급앱·네이버 · <span style="color:#E08A00">┄</span> 목표가</div>`;
 }
-function fillCharts(){ if (!PX) return; document.querySelectorAll(".pchart:empty").forEach(el => { el.innerHTML = pxChart(el); }); }
-getJSON("data/px.json").then(p => { PX = p; fillCharts(); }).catch(() => {});
+function w52Line(code, last){
+  const w = W52 && W52.v[code]; if (!w) return "";
+  const [hi, lo] = w, f = v => (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+  return `<div class="w52"><span>52주 최고 <b>${n0(hi)}</b>${last ? ` <span class="down">(${f((last / hi - 1) * 100)})</span>` : ""}</span><span>52주 최저 <b>${n0(lo)}</b>${last ? ` <span class="up">(${f((last / lo - 1) * 100)})</span>` : ""}</span></div>`;
+}
+function fillCharts(){ if (!PX || !W52) return; document.querySelectorAll(".pchart:empty").forEach(el => { el.innerHTML = pxChart(el); }); }
+Promise.all([getJSON("data/px.json").catch(() => ({c: {}, dates: []})), getJSON("data/w52.json").catch(() => ({v: {}}))]).then(([p, w]) => { PX = p; W52 = w; fillCharts(); });
 function render(d){
   const [, m, dd] = d.basis.split("-"); d.basisMD = `${+m}/${+dd}`;
   N = d.stocks.length + 4;
