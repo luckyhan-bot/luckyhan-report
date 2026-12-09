@@ -112,3 +112,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from indexer import rebuild
 idx = rebuild(ROOT)
 print('저장:', f'data/{day}.json', '| 날짜 수', len(idx), '| 의견', ops, '| 목표가', tg)
+
+# 카드 차트용 시세(luckyhan-app px) → data/px.json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from prices import build as build_prices
+build_prices()

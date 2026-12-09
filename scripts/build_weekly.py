@@ -51,3 +51,8 @@ out = {'type': 'weekly', 'date': sat, 'range': cand['range'], 'daysWithData': ca
 json.dump(out, open(os.path.join(ROOT, 'data', f'{sat}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 idx = rebuild(ROOT)
 print('저장:', f'data/{sat}.json', '| 카드', len(stocks), '| 날짜 수', len(idx))
+
+# 카드 차트용 시세(luckyhan-app px) → data/px.json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from prices import build as build_prices
+build_prices()

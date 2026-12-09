@@ -97,3 +97,9 @@ python3 scripts/weekly.py S      # work/weekly/S/candidates.json + pdf/*.txt
 python3 scripts/build_weekly.py S   # data/S.json (type: weekly), data/index.json
 git add data && git commit -m "weekly S" && git pull --rebase && git push origin main
 ```
+
+## 카드 주가 차트
+- `build.py`·`build_weekly.py` 끝에서 `scripts/prices.py`가 돌아 `../luckyhan-app/px/*.json`(수급 정리 앱이 모으는 전 종목 일별 시세, 읽기만 함)에서 리포트에 나온 종목의 최근 120거래일 종가를 `data/px.json`으로 만든다.
+- 카드에 6개월 종가 선 + 리포트 당시가(점·세로 점선) + 현재가(빨간 점) + 목표가(주황 점선) + 현재가→목표가 화살표와 '지금 기준 상승여력'을 그린다. 지난 날짜 카드도 매일 최신 시세로 갱신된다.
+- 코넥스 등 앱에 시세가 없는 종목은 차트가 안 나온다. luckyhan-app이 없으면 px.json을 그대로 둔다.
+- `data/px.json`도 매일 `data/`와 함께 커밋한다.
