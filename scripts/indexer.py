@@ -42,6 +42,14 @@ def build_search(root):
                 add('핵심 포인트', f"{pt['h']} — {pt['d']}" if isinstance(pt, dict) else pt)
             add('핵심 지표', ' · '.join(f'{k} {v}' for k, v in s.get('metrics', [])))
             add('체크', s.get('risk'))
+        for k, e in enumerate(x.get('extras', [])):
+            card = 4 + len(x['stocks']) + k
+            title = e['title'].replace('|', ' ')
+            rows.append([d, card, title, '', '특별 페이지', _plain(f"{title} — {e.get('dek', '')} " + ' '.join(e.get('tags', [])))])
+            for g in e.get('groups', []):
+                for r in g.get('rows', []):
+                    for it in r.get('items', []):
+                        rows.append([d, card, it[0], '', f"{g['name']} › {r['cat']}", _plain(f"{title}: {it[0]} — {it[1]}")])
         for g in x.get('signals', []):
             rows.append([d, -1, '총정리', '', '시그널', _plain(f"{g['t']} — {g['d']}")])
     json.dump(rows, open(os.path.join(root, 'data', 'search.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

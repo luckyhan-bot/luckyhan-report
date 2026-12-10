@@ -1,0 +1,4 @@
+{
+ "_설명": "날짜별로 리포트 뒤에 덧붙일 특별 페이지(data/extras/<id>.json). build.py가 그날 data/<날짜>.json의 extras에 넣는다.",
+ "2026-12-10": ["humanoid-chain"]
+}

@@ -86,6 +86,14 @@ out = {
     'counts': {'opinion': ops, 'target': tg},
     'stocks': stocks, 'signals': content['signals'], 'standouts': content.get('standouts', []),
 }
+# 특별 페이지(+1장): scripts/extras.json {"날짜": ["id", ...]} → data/extras/<id>.json 내용을 그대로 붙인다
+try:
+    _ex = json.load(open(os.path.join(ROOT, 'scripts', 'extras.json'), encoding='utf-8')).get(day, [])
+except FileNotFoundError:
+    _ex = []
+if _ex:
+    out['extras'] = [json.load(open(os.path.join(ROOT, 'data', 'extras', f'{x}.json'), encoding='utf-8')) for x in _ex]
+    print('특별 페이지:', ', '.join(_ex))
 os.makedirs(os.path.join(ROOT, 'data', 'pool'), exist_ok=True)
 # 그날 모든 리포트(뽑힌 것 + 밀린 이유) → data/pool/<날짜>.json  (주말 다시보기 재료)
 try:

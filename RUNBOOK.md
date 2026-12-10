@@ -108,3 +108,9 @@ git add data && git commit -m "weekly S" && git pull --rebase && git push origin
 - 52주 값은 `build.py`·`build_weekly.py` 끝에서 `node scripts/w52.js`가 네이버 모바일 종목 페이지의 KRX 52주 최고·최저(수정주가, 장중)와 찍은 날짜(일별 시세 목록에서 수정 전 최고·최저와 같은 날)를 읽어 `data/w52.json`에 저장한다(약 1~2분, 실패한 종목은 어제 값 유지).
 - 무상증자·분할로 시세가 끊긴 종목은 `scripts/adjust.json`에 [권리락일, 비율, 메모]를 넣으면 이어 붙는다. 없으면 단절 이전 구간을 숨긴다.
 - `data/px.json`·`data/w52.json`도 매일 `data/`와 함께 커밋한다.
+
+## 특별 페이지(+1장)
+- 사용자가 준 자료(밸류체인 지도 등)는 `data/extras/<id>.json`(+원본 이미지)로 저장하고, `scripts/extras.json`에 `"날짜": ["id"]`를 넣으면 그날 `build.py`가 리포트 10장 뒤에 한 장 덧붙인다.
+- 형식: `{title(줄바꿈 자리 |), dek, tags, legend, image, source, groups:[{name, color, note, rows:[{cat, items:[[회사, 설명, solid|news|guess]]}]}]}`. solid=지분·계열·계약 확인, news=언론 보도, guess=추정·관련주.
+- 리포트 카드가 있는 회사는 화면에서 자동으로 가장 최근 카드 링크(주황 테두리 '리포트 보기')가 붙는다. 회사명이 리포트 종목명과 다르면 index.html의 `XALIAS`에 추가.
+- 검색: 페이지 제목·태그·회사명·설명이 data/search.json에 들어가 '휴머노이드', '에스피지' 등으로 찾힌다.

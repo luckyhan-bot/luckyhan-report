@@ -168,6 +168,34 @@ h1.big{font-size:34px;line-height:1.18;font-weight:900;letter-spacing:-1.2px;mar
 .about .k{font-weight:800;font-size:13.5px;margin-bottom:2px}
 .moat{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#e8f4ec;border:1px solid #b9dcc5;font-size:14.5px;word-break:keep-all;color:#173d26}
 .moat .k{display:block;font-weight:800;font-size:13px;color:#1d6b3a;margin-bottom:2px}
+/* 특별 페이지(밸류체인 지도) */
+.xtag{display:inline-block;background:#6b4bd6;color:#fff;font-weight:900;font-size:12.5px;padding:3px 10px;border-radius:6px;letter-spacing:.2px}
+.xlead{font-size:14.5px;color:var(--sub);margin:6px 0 10px;word-break:keep-all}
+.xleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--sub);margin:0 0 12px}
+.xleg span{display:inline-flex;align-items:center;gap:5px}
+.xleg i{display:inline-block;width:16px;height:11px;border-radius:3px}
+.xleg i.solid{background:#0a5bab} .xleg i.news{background:#d8e8f8;border:1px solid #8db6e0} .xleg i.guess{border:1.5px dashed #9a9a9a}
+.xleg .rp{background:#e8590c;color:#fff;font-weight:800;border-radius:4px;padding:0 5px;font-size:11px}
+.xgrp{margin:0 0 16px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:var(--paper)}
+.xgrp>h3{margin:0;padding:10px 12px;color:#fff;font-size:17px;font-weight:900;letter-spacing:-.3px}
+.xgrp>.gn{padding:8px 12px;font-size:12.5px;color:var(--sub);border-bottom:1px solid var(--line);word-break:keep-all;background:var(--tile)}
+.xrow{padding:9px 10px 10px;border-bottom:1px solid var(--line)}
+.xrow:last-child{border-bottom:0}
+.xrow .cat{font-size:12.5px;font-weight:900;margin:0 0 6px 2px}
+.xitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.xi{display:block;position:relative;border-radius:9px;padding:7px 9px 7px;font-size:12px;line-height:1.35;word-break:keep-all;text-decoration:none;color:var(--ink)}
+.xi b{display:block;font-size:14px;font-weight:900;letter-spacing:-.3px;margin-bottom:1px}
+.xi.solid{background:#0a5bab;color:#fff} .xi.solid small{color:#d6e6f7}
+.xi.news{background:#e3effb;border:1px solid #9cc0e6;color:#10325a} .xi.news small{color:#3d5f86}
+.xi.guess{border:1.5px dashed #a3a3a3;color:var(--ink)} .xi.guess small{color:var(--sub)}
+.xi small{font-size:11.5px;display:block}
+.xi .rp{display:inline-block;margin-top:5px;background:#e8590c;color:#fff;font-weight:800;font-size:11px;border-radius:4px;padding:2px 7px}
+a.xi{box-shadow:0 0 0 2px #e8590c inset;cursor:pointer}
+a.xi:active{transform:scale(.98)}
+.xsrc{font-size:12px;color:var(--mute);margin-top:6px}
+.xsrc a{color:var(--sub)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .xi.news{background:#16283d;border-color:#2f5279;color:#d7e6f6} :root:not([data-theme="light"]) .xi.news small{color:#9db8d6}}
+:root[data-theme="dark"] .xi.news{background:#16283d;border-color:#2f5279;color:#d7e6f6} :root[data-theme="dark"] .xi.news small{color:#9db8d6}
 .pchart{margin:12px 0 0;padding:10px 10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--tile)}
 .pchart:empty{display:none}
 .pchart .ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--sub);flex-wrap:wrap}
@@ -451,11 +479,45 @@ function w52Line(code, last){
 }
 function fillCharts(){ if (!PX || !W52) return; document.querySelectorAll(".pchart:empty").forEach(el => { el.innerHTML = pxChart(el); }); }
 Promise.all([getJSON("data/px.json").catch(() => ({c: {}, dates: []})), getJSON("data/w52.json").catch(() => ({v: {}}))]).then(([p, w]) => { PX = p; W52 = w; fillCharts(); });
+// 특별 페이지(+1장): 밸류체인 지도. 리포트 카드가 있는 회사는 가장 최근 카드로 바로가기
+const XALIAS = {"삼성SDS": "삼성에스디에스", "LG CNS": "LG씨엔에스"};
+function reportOf(name){
+  const n = (XALIAS[name] || name).replace(/\s/g, "");
+  for (const day of INDEX.days) {
+    const i = day.stocks.findIndex(([, nm]) => nm.replace(/\s/g, "") === n);
+    if (i >= 0) return {d: day.date, c: i + 4};
+  }
+  return null;
+}
+function extraSlide(d, e, i){
+  const title = e.title.split("|").map(t => `<span class="nw">${esc(t)}</span>`).join(" ");
+  const L = e.legend || {};
+  let linked = 0;
+  const groups = e.groups.map(g => `<div class="xgrp"><h3 style="background:${g.color}">${esc(g.name)}</h3>${g.note ? `<div class="gn">${esc(g.note)}</div>` : ""}
+    ${g.rows.map(r => `<div class="xrow"><div class="cat" style="color:${g.color}">${esc(r.cat)}</div><div class="xitems">${r.items.map(([nm, note, lv]) => {
+      const rp = reportOf(nm), inner = `<b>${esc(nm)}</b><small>${esc(note)}</small>`;
+      if (rp) { linked++; return `<a class="xi ${lv}" href="?d=${rp.d}&c=${rp.c}" data-xd="${rp.d}" data-xc="${rp.c}">${inner}<span class="rp">리포트 보기 ${+rp.d.slice(5, 7)}/${+rp.d.slice(8)} →</span></a>`; }
+      return `<div class="xi ${lv}">${inner}</div>`;
+    }).join("")}</div></div>`).join("")}</div>`).join("");
+  return shell(d, i, `
+    <div class="tagrow"><span class="xtag">+1 특별 페이지</span><span>${esc((e.tags || []).slice(0, 3).join(" · "))}</span></div>
+    <h2 class="hl" style="font-size:30px">${title}</h2>
+    <p class="xlead">${esc(e.dek || "")}</p>
+    <div class="xleg"><span><i class="solid"></i>${esc(L.solid || "")}</span><span><i class="news"></i>${esc(L.news || "")}</span><span><i class="guess"></i>${esc(L.guess || "")}</span><span><b class="rp">리포트</b>누르면 리포트 카드로</span></div>
+    ${groups}
+    <div class="xsrc">${esc(e.source || "")}${e.image ? ` · <a href="${esc(e.image)}" target="_blank" rel="noopener">원본 이미지 보기 ↗</a>` : ""}</div>`,
+    {foot: `특별 페이지 · ${dotDate(d.date)} · 회사 간 관계는 공개 자료 기준이며 투자 권유가 아닙니다`});
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("a.xi[data-xd]"); if (!a) return;
+  e.preventDefault(); history.pushState({card: 1}, "");
+  if (a.dataset.xd === DAY) go(+a.dataset.xc); else openDay(a.dataset.xd, +a.dataset.xc);
+});
 function render(d){
   const [, m, dd] = d.basis.split("-"); d.basisMD = `${+m}/${+dd}`;
-  N = d.stocks.length + 4;
+  N = d.stocks.length + 4 + (d.extras || []).length;
   const deck = $("deck");
-  deck.innerHTML = cover(d) + map(d) + summary(d) + opinions(d) + d.stocks.map((s, k) => stock(d, s, k + 4)).join("");
+  deck.innerHTML = cover(d) + map(d) + summary(d) + opinions(d) + d.stocks.map((s, k) => stock(d, s, k + 4)).join("") + (d.extras || []).map((e, k) => extraSlide(d, e, d.stocks.length + 4 + k)).join("");
   $("dots").innerHTML = Array.from({length: N}, () => "<i></i>").join("");
   deck.scrollLeft = 0; CUR = 0; mark(); fillCharts();
 }
