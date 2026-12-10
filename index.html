@@ -103,6 +103,7 @@ h1.big{font-size:34px;line-height:1.18;font-weight:900;letter-spacing:-1.2px;mar
 .redtag{background:var(--up);color:#fff;font-weight:900;padding:4px 10px;border-radius:6px}
 .hl{font-size:34px;line-height:1.2;font-weight:900;letter-spacing:-1.4px;margin:4px 0 12px;word-break:keep-all}
 .hl em{font-style:normal;color:#ff5a4f;display:block}
+.hl{text-wrap:balance} .hl .nw{white-space:nowrap}
 .trio{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--nightline);border-bottom:1px solid var(--nightline);margin:14px 0}
 .trio>div{padding:10px 8px 10px 0}
 .trio>div.full{grid-column:1/-1;border-bottom:1px solid var(--nightline)}
@@ -286,7 +287,9 @@ const footStock = s => `출처: ${esc(s.broker)} 리포트(${dotDate(s.date)}) �
 function cover(d){
   const o = d.counts.opinion, t = d.counts.target;
   const ops = ["BUY", "HOLD", "SELL", "NR"].filter(k => o[k]).map(k => `${k === "NR" ? "의견없음" : k} ${o[k]}`).join(" · ");
-  const hl = Array.isArray(d.headline) ? `${esc(d.headline[0])}<em>${esc(d.headline[1] || "")}</em>` : esc(d.headline);
+  // 제목 줄 안의 "|" = 줄바꿈해도 되는 자리. 그 사이 덩어리는 한 줄에 붙여 둔다("공장 안|작은 장비" → "안 작은"으로 끊기지 않게)
+  const chunk = t => String(t || "").includes("|") ? String(t).split("|").map(c => `<span class="nw">${esc(c.trim())}</span>`).join(" ") : esc(t);
+  const hl = Array.isArray(d.headline) ? `${chunk(d.headline[0])}<em>${chunk(d.headline[1] || "")}</em>` : chunk(d.headline);
   const list = d.stocks.map((s, i) => `<li data-go="${i + 4}"><span class="dot" style="background:${colorOf(s.sector)}"></span><span class="nm">${esc(s.name)}</span><span class="sb">${d.type === "weekly" ? md(s.date) + " · " : ""}${esc(s.sub)}</span></li>`).join("");
   return shell(d, 0, `
     ${d.type === "weekly"

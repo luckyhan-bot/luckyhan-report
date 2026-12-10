@@ -6,7 +6,7 @@ def rebuild(root):
     for f in sorted(glob.glob(os.path.join(root, 'data', '20*.json')), reverse=True):
         x = json.load(open(f, encoding='utf-8'))
         hl = x['headline']
-        idx.append({'date': x['date'], 'type': x.get('type', 'daily'), 'headline': ' '.join(hl) if isinstance(hl, list) else hl,
+        idx.append({'date': x['date'], 'type': x.get('type', 'daily'), 'headline': (' '.join(hl) if isinstance(hl, list) else hl).replace('|', ' ').replace('  ', ' '),
                     'stocks': [[s['code'], s['name']] for s in x['stocks']]})
     build_search(root)
     now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
