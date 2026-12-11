@@ -70,7 +70,7 @@ mark{background:#ffe08a;color:#15171c;border-radius:3px;padding:0 1px}
 /* 카드 넘기기 */
 #deck{display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #deck::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;scroll-snap-align:center;padding:0 10px 10px}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;padding:0 10px 10px}
 .card{position:relative;background:var(--paper);border-radius:16px;padding:20px 18px 16px 22px;overflow:hidden}
 .card.night{background:var(--night);color:var(--nightink);padding-left:18px}
 .card .rail{position:absolute;left:0;top:0;bottom:0;width:6px}
@@ -168,6 +168,74 @@ h1.big{font-size:34px;line-height:1.18;font-weight:900;letter-spacing:-1.2px;mar
 .about .k{font-weight:800;font-size:13.5px;margin-bottom:2px}
 .moat{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#e8f4ec;border:1px solid #b9dcc5;font-size:14.5px;word-break:keep-all;color:#173d26}
 .moat .k{display:block;font-weight:800;font-size:13px;color:#1d6b3a;margin-bottom:2px}
+/* ── 레이아웃 시안 (?lv=a|b|c) · 글꼴은 그대로, 배치·모양만 바꿈 ── */
+[data-lv] .card.stk,[data-lv] .card.cov{display:flex;flex-direction:column}
+[data-lv] .card.stk>*,[data-lv] .card.cov>*{order:50}
+[data-lv] .card>.meta{order:0} [data-lv] .card>.foot{order:99}
+/* A: 숫자 먼저 */
+[data-lv=a] .stk>.rail{top:0;left:0;right:0;bottom:auto;width:auto;height:6px}
+[data-lv=a] .card.stk{padding:22px 18px 16px}
+[data-lv=a] .stk>.path{order:1} [data-lv=a] .stk>.sname{order:2} [data-lv=a] .stk>.stat4{order:3} [data-lv=a] .stk>.pchart{order:4}
+[data-lv=a] .stk>.thesis{order:5} [data-lv=a] .stk>.sect{order:6} [data-lv=a] .stk>.pts{order:7} [data-lv=a] .stk>.mets{order:8} [data-lv=a] .stk>.check{order:9}
+[data-lv=a] .stk>.why{order:10} [data-lv=a] .stk>.about{order:11;margin-top:14px} [data-lv=a] .stk>.moat{order:12} [data-lv=a] .stk>.rivals{order:13} [data-lv=a] .stk>.rep{order:14;margin-top:14px;font-size:13px} [data-lv=a] .stk>.orig{order:15}
+[data-lv=a] .stk .stat4{grid-template-columns:repeat(3,1fr);border:0;margin:10px 0 2px;background:var(--tile);border-radius:14px;overflow:hidden}
+[data-lv=a] .stk .stat4>div{border:0!important;padding:10px}
+[data-lv=a] .stk .stat4>div:nth-child(2),[data-lv=a] .stk .stat4>div:nth-child(3){border-left:1px solid var(--line)!important}
+[data-lv=a] .stk .stat4>div:nth-child(4){order:-1;grid-column:1/-1;background:var(--sc);color:#fff;padding:12px 14px;display:flex;align-items:baseline;justify-content:space-between}
+[data-lv=a] .stk .stat4>div:nth-child(4) .l{color:rgba(255,255,255,.85);font-size:14px;font-weight:800}
+[data-lv=a] .stk .stat4>div:nth-child(4) .v{color:#fff;font-size:40px}
+[data-lv=a] .stk .stat4 .v{font-size:17px} [data-lv=a] .stk .stat4 .l{font-size:11.5px}
+[data-lv=a] .cov>.hl{order:1} [data-lv=a] .cov>.lead{order:2} [data-lv=a] .cov>.tagrow{order:3;margin-top:4px} [data-lv=a] .cov>div:not([class]){order:4}
+[data-lv=a] .cov>.clist{order:5;counter-reset:c} [data-lv=a] .cov>.trio{order:6} [data-lv=a] .cov>.nextcue{order:7}
+[data-lv=a] .cov .clist li{flex-wrap:wrap;border-bottom:1px solid var(--nightline);padding:8px 0}
+[data-lv=a] .cov .clist li::before{counter-increment:c;content:counter(c,decimal-leading-zero);font-weight:900;font-size:13px;color:var(--nightsub);width:22px}
+[data-lv=a] .cov .clist .sb{flex-basis:100%;padding-left:46px;margin-top:-2px}
+/* B: 매거진 */
+[data-lv=b] .stk>.rail{display:none}
+[data-lv=b] .card.stk{border-radius:4px;border-top:8px solid var(--sc);padding:18px 18px 16px}
+[data-lv=b] .stk>.path{order:1} [data-lv=b] .stk>.sname{order:2} [data-lv=b] .stk>.rep{order:3} [data-lv=b] .stk>.thesis{order:4} [data-lv=b] .stk>.stat4{order:5} [data-lv=b] .stk>.pchart{order:6}
+[data-lv=b] .stk>.sect{order:7} [data-lv=b] .stk>.pts{order:8} [data-lv=b] .stk>.mets{order:9} [data-lv=b] .stk>.check{order:10} [data-lv=b] .stk>.why{order:11} [data-lv=b] .stk>.about{order:12} [data-lv=b] .stk>.moat{order:13} [data-lv=b] .stk>.rivals{order:14} [data-lv=b] .stk>.orig{order:15}
+[data-lv=b] .stk .path .pill{background:none!important;color:var(--sc);padding:0;font-size:13px}
+[data-lv=b] .stk .sname{border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:8px}
+[data-lv=b] .stk .sname h2{font-size:42px}
+[data-lv=b] .stk .thesis{background:none;border:0;padding:0;font-size:18px;font-weight:800;line-height:1.45;margin:10px 0 4px}
+[data-lv=b] .stk .thesis small{color:var(--sc);font-size:12.5px;margin-bottom:2px}
+[data-lv=b] .stk .stat4{grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+[data-lv=b] .stk .stat4>div{padding:8px 4px 8px 7px;border-top:0!important;border-left:1px solid var(--line)}
+[data-lv=b] .stk .stat4>div:first-child{border-left:0;padding-left:0}
+[data-lv=b] .stk .stat4 .v{font-size:15px} [data-lv=b] .stk .stat4 .big{font-size:20px} [data-lv=b] .stk .stat4 .l,[data-lv=b] .stk .stat4 .d{font-size:11px}
+[data-lv=b] .stk .stat4 .op{font-size:13px!important;padding:2px 7px!important}
+[data-lv=b] .stk .sect{color:var(--ink)} [data-lv=b] .stk .sect::after{height:2px;background:var(--ink)}
+[data-lv=b] .stk .pts .n{background:none;color:var(--sc);font-size:24px;width:24px;border-radius:0;margin-top:-4px}
+[data-lv=b] .stk .about{background:none;border-top:1px solid var(--line);border-radius:0;padding:10px 0 0;margin-top:12px}
+[data-lv=b] .card.cov{--night:var(--paper);--night2:var(--box);--nightline:var(--line);--nightink:var(--ink);--nightsub:var(--sub);border-radius:4px;border-top:8px solid var(--ink)}
+[data-lv=b] .cov>.tagrow{order:1;margin-top:0} [data-lv=b] .cov>.hl{order:2;font-size:38px;border-bottom:2px solid var(--ink);padding-bottom:10px} [data-lv=b] .cov>.lead{order:3}
+[data-lv=b] .cov>div:not([class]){order:4} [data-lv=b] .cov>.clist{order:5;counter-reset:c} [data-lv=b] .cov>.trio{order:6} [data-lv=b] .cov>.nextcue{order:7}
+[data-lv=b] .cov .clist li{border-bottom:1px solid var(--line);padding:9px 0}
+[data-lv=b] .cov .clist .dot{display:none}
+[data-lv=b] .cov .clist li::before{counter-increment:c;content:counter(c);font-weight:900;font-size:20px;width:26px;flex:none}
+/* C: 타일 */
+[data-lv=c] .slide .card.stk{background:transparent;padding:0;gap:8px;overflow:visible}
+[data-lv=c] .stk>.rail{display:none}
+[data-lv=c] .stk>*{background:var(--paper);border-radius:14px;padding:12px 14px;margin:0!important}
+[data-lv=c] .stk>.meta{background:transparent;padding:2px 4px}
+[data-lv=c] .stk>.foot{background:transparent;border:0;padding:0 4px}
+[data-lv=c] .stk>.path{order:1;background:var(--sc);border-radius:14px 14px 0 0;padding:14px 14px 0}
+[data-lv=c] .stk>.path *{color:#fff!important} [data-lv=c] .stk>.path .pill{background:rgba(255,255,255,.22)!important}
+[data-lv=c] .stk>.sname{order:2;background:var(--sc);color:#fff;border-radius:0;margin-top:-8px!important;padding:6px 14px 2px}
+[data-lv=c] .stk>.sname .code{color:rgba(255,255,255,.75)} [data-lv=c] .stk>.sname .badge{color:#fff!important;border-color:rgba(255,255,255,.7)!important;background:transparent!important}
+[data-lv=c] .stk>.rep{order:3;background:var(--sc);color:rgba(255,255,255,.88);border-radius:0 0 14px 14px;margin-top:-8px!important;padding:2px 14px 14px} [data-lv=c] .stk>.rep b{color:#fff}
+[data-lv=c] .stk>.stat4{order:4;background:transparent;padding:0;border:0;gap:8px}
+[data-lv=c] .stk .stat4>div{background:var(--paper);border:0!important;border-radius:14px;padding:10px 12px}
+[data-lv=c] .stk>.thesis{order:5;border:0} [data-lv=c] .stk>.pchart{order:6;border:0}
+[data-lv=c] .stk>.sect{order:7;border-radius:14px 14px 0 0;padding-bottom:0} [data-lv=c] .stk>.pts{order:8;border-radius:0 0 14px 14px;margin-top:-8px!important;padding-top:4px}
+[data-lv=c] .stk>.mets{order:9;background:transparent;padding:0} [data-lv=c] .stk .met{background:var(--paper);border:0}
+[data-lv=c] .stk>.check{order:10} [data-lv=c] .stk>.why{order:11;background:transparent;padding:0} [data-lv=c] .stk>.about{order:12}
+[data-lv=c] .stk>.moat{order:13} [data-lv=c] .stk>.rivals{order:14} [data-lv=c] .stk>.orig{order:15;text-align:center;font-weight:800}
+[data-lv=c] .cov>.tagrow{order:1;margin-top:0} [data-lv=c] .cov>.hl{order:2} [data-lv=c] .cov>.lead{order:3} [data-lv=c] .cov>div:not([class]){order:4}
+[data-lv=c] .cov>.clist{order:5;display:grid;grid-template-columns:1fr 1fr;gap:6px} [data-lv=c] .cov>.trio{order:6} [data-lv=c] .cov>.nextcue{order:7}
+[data-lv=c] .cov .clist li{flex-wrap:wrap;gap:2px 6px;background:var(--night2);border-radius:10px;padding:8px 10px;min-width:0}
+[data-lv=c] .cov .clist .nm{font-size:15px;flex:1 1 auto;min-width:0} [data-lv=c] .cov .clist .sb{flex-basis:100%;font-size:12px;line-height:1.35}
 /* 특별 페이지(밸류체인 지도) */
 .xtag{display:inline-block;background:#6b4bd6;color:#fff;font-weight:900;font-size:12.5px;padding:3px 10px;border-radius:6px;letter-spacing:.2px}
 .xlead{font-size:14.5px;color:var(--sub);margin:6px 0 10px;word-break:keep-all}
@@ -196,6 +264,50 @@ a.xi:active{transform:scale(.98)}
 .xsrc a{color:var(--sub)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .xi.news{background:#16283d;border-color:#2f5279;color:#d7e6f6} :root:not([data-theme="light"]) .xi.news small{color:#9db8d6}}
 :root[data-theme="dark"] .xi.news{background:#16283d;border-color:#2f5279;color:#d7e6f6} :root[data-theme="dark"] .xi.news small{color:#9db8d6}
+/* 특별 페이지 시안 A·B·C */
+.cf{display:inline-block;font-weight:900;font-size:10.5px;border-radius:4px;padding:0 5px;line-height:16px;vertical-align:1px}
+.cf.solid{background:#1f8a4c;color:#fff} .cf.news{background:#f2b02e;color:#3b2a00} .cf.guess{background:transparent;color:var(--sub);border:1px solid var(--line)}
+.xkey{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--sub);margin:0 0 12px;align-items:center}
+.rk{display:inline-block;background:#e8590c;color:#fff;font-weight:800;font-size:10.5px;border-radius:4px;padding:0 5px;line-height:16px;text-decoration:none}
+/* A: 부품 × 그룹 표 */
+.pa{margin:0 0 12px;border-top:2px solid var(--ink)}
+.pa>.ph2{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0 5px;font-weight:900;font-size:16px}
+.pa>.ph2 small{font-size:11.5px;font-weight:600;color:var(--sub)}
+.pa .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pa .col{min-width:0}
+.pa .col>.gh{font-size:11px;font-weight:900;padding:2px 6px;border-radius:4px;color:#fff;margin-bottom:4px;display:inline-block}
+.pa .co{display:block;padding:5px 0 6px;border-bottom:1px dashed var(--line);font-size:13px;font-weight:800;line-height:1.3;color:var(--ink);text-decoration:none;word-break:keep-all}
+.pa .co:last-child{border-bottom:0}
+.pa .co small{display:block;font-size:10.5px;font-weight:500;color:var(--sub);margin-top:1px}
+.pa .co .cf{margin-right:3px}
+.pa .none{font-size:11px;color:var(--mute);padding:5px 0}
+.pa a.co{color:#c2410c}
+/* B: 회사 중심 목록 */
+.lb-h{font-size:13px;font-weight:900;margin:14px 0 6px;padding-left:8px;border-left:4px solid #e8590c}
+.lb{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:9px 2px;border-bottom:1px solid var(--line);align-items:start}
+.lb .nm{font-size:15px;font-weight:900;letter-spacing:-.3px}
+.lb .gs{display:flex;gap:4px;flex-wrap:wrap;margin:3px 0 2px}
+.lb .gs span{font-size:10.5px;font-weight:800;color:#fff;border-radius:999px;padding:1px 7px}
+.lb .ds{grid-column:1/3;font-size:12.5px;color:var(--sub);line-height:1.45;word-break:keep-all}
+.lb .ds b{color:var(--ink);font-weight:700}
+.lb .rt{text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+/* C: 그룹 요약 카드 + 신호등 칩 */
+.gc{margin:0 0 14px;border-radius:16px;background:var(--tile);border:1px solid var(--line);overflow:hidden}
+.gc>summary{list-style:none;cursor:pointer;padding:12px 14px 10px}
+.gc>summary::-webkit-details-marker{display:none}
+.gc .gt{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:900}
+.gc .gt i{font-style:normal;font-size:12px;color:var(--sub);font-weight:600}
+.gc .gnote{font-size:12px;color:var(--sub);margin-top:3px;word-break:keep-all}
+.gc .bar{display:flex;height:7px;border-radius:99px;overflow:hidden;margin-top:8px;background:var(--line)}
+.gc .bar span:nth-child(1){background:#1f8a4c} .gc .bar span:nth-child(2){background:#f2b02e} .gc .bar span:nth-child(3){background:#b9b9b9}
+.gc .cnt{display:flex;gap:10px;font-size:11.5px;color:var(--sub);margin-top:4px}
+.gc .body{padding:0 12px 12px}
+.gc .pt{font-size:11.5px;font-weight:900;color:var(--sub);margin:10px 0 5px;letter-spacing:.3px}
+.gc .chips{display:flex;flex-wrap:wrap;gap:6px}
+.gc .chip{display:inline-flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-left:5px solid #b9b9b9;border-radius:8px;padding:4px 8px 5px;font-size:13px;font-weight:800;max-width:100%;text-decoration:none;color:var(--ink);word-break:keep-all}
+.gc .chip small{font-size:10.5px;font-weight:500;color:var(--sub)}
+.gc .chip.solid{border-left-color:#1f8a4c} .gc .chip.news{border-left-color:#f2b02e}
+.gc a.chip{box-shadow:0 0 0 1.5px #e8590c inset}
 .pchart{margin:12px 0 0;padding:10px 10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--tile)}
 .pchart:empty{display:none}
 .pchart .ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--sub);flex-wrap:wrap}
@@ -291,6 +403,7 @@ const colorOf = (() => { const m = {}; let i = 0; return s => m[s] || (m[s] = FI
 let INDEX = {days: []}, DAY = null, CUR = 0, N = 0;
 
 try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+{ const lv = new URLSearchParams(location.search).get("lv"); if (/^[abc]$/.test(lv || "")) document.documentElement.dataset.lv = lv; }
 $("theme").onclick = () => {
   const dark = matchMedia("(prefers-color-scheme: dark)").matches;
   const nx = (document.documentElement.dataset.theme || (dark ? "dark" : "light")) === "dark" ? "light" : "dark";
@@ -306,7 +419,7 @@ const brokers = d => { const b = [...new Set(d.stocks.map(s => s.broker.replace(
 
 function shell(d, i, inner, opt = {}){
   const pg = `${String(i + 1).padStart(2, "0")} <span>/ ${N}</span>`;
-  return `<section class="slide"><div class="card ${opt.night ? "night" : ""}">${opt.rail ? `<div class="rail" style="background:${opt.rail}"></div>` : ""}
+  return `<section class="slide"><div class="card ${opt.night ? "night" : ""} ${opt.cls || ""}"${opt.rail ? ` style="--sc:${opt.rail}"` : ""}>${opt.rail ? `<div class="rail" style="background:${opt.rail}"></div>` : ""}
     <div class="meta"><span>REPORT BRIEF<span class="d">${dotDate(d.date)}</span></span><span class="pg num">${pg}</span></div>
     ${inner}<div class="foot">${opt.foot}</div></div></section>`;
 }
@@ -334,7 +447,7 @@ function cover(d){
     <div style="font-weight:800;font-size:14px;margin-bottom:4px">${d.type === "weekly" ? "다시 볼 " + d.stocks.length + "종목" : "오늘의 " + d.stocks.length + "종목"} <span style="color:var(--nightsub);font-weight:600">· 세부업종</span></div>
     <ul class="clist">${list}</ul>
     <div class="nextcue"><span>업종 지도 → 총정리 → 투자의견 → 종목별 요약</span><b>넘겨보기 →</b></div>`,
-    {night: true, foot: `${esc(dotDate(d.date))} 발간 ${esc(brokers(d))} 리포트를 요약·재구성 · 투자 권유가 아닙니다`});
+    {night: true, cls: "cov", foot: `${esc(dotDate(d.date))} 발간 ${esc(brokers(d))} 리포트를 요약·재구성 · 투자 권유가 아닙니다`});
 }
 
 function map(d){
@@ -403,7 +516,7 @@ function stock(d, s, i){
     <div class="mets">${s.metrics.map(([k, v]) => `<div class="met"><div class="l">${esc(k)}</div><div class="v num">${esc(v)}</div></div>`).join("")}</div>
     <div class="check"><span class="k">체크</span><span>${rich(s.risk)}</span></div>
     <a class="orig" href="${esc(s.url)}" target="_blank" rel="noopener">리포트 원문 보기 ↗</a>`,
-    {rail: c, foot: footStock(s)});
+    {rail: c, cls: "stk", foot: footStock(s)});
 }
 
 function summary(d){
@@ -489,6 +602,50 @@ function reportOf(name){
   }
   return null;
 }
+// ── 특별 페이지 시안: ?xv=a|b|c 또는 extras의 layout ──
+const CF = {solid: "확인", news: "보도", guess: "추정"};
+const cfTag = lv => `<span class="cf ${lv}">${CF[lv]}</span>`;
+function xFlat(e){
+  const out = [];
+  e.groups.forEach(g => g.rows.forEach(r => r.items.forEach(([name, note, lv, part]) => out.push({name, note, lv, part: part || r.cat, cat: r.cat, g: g.name, gs: (e.short || {})[g.name] || g.name, color: g.color}))));
+  return out;
+}
+const xKey = () => `<div class="xkey"><span>${cfTag("solid")} 지분·계열·계약</span><span>${cfTag("news")} 언론 보도</span><span>${cfTag("guess")} 추정·거론</span><span><span class="rk">리포트</span> 누르면 카드로</span></div>`;
+const xLink = (name, html, cls) => { const rp = reportOf(name); return rp ? `<a class="${cls}" href="?d=${rp.d}&c=${rp.c}" data-xd="${rp.d}" data-xc="${rp.c}">${html}</a>` : `<div class="${cls}">${html}</div>`; };
+function xBodyA(e){   // 부품 × 그룹
+  const F = xFlat(e), G = e.groups;
+  return xKey() + (e.parts || [...new Set(F.map(x => x.part))]).map(p => {
+    const rows = F.filter(x => x.part === p); if (!rows.length) return "";
+    return `<div class="pa"><div class="ph2">${esc(p)}<small>${rows.length}곳</small></div><div class="cols">${G.map(g => {
+      const its = rows.filter(x => x.g === g.name);
+      return `<div class="col"><span class="gh" style="background:${g.color}">${esc((e.short || {})[g.name] || g.name)}</span>${its.length ? its.map(x => xLink(x.name, `${cfTag(x.lv)}${esc(x.name)}${reportOf(x.name) ? ` <span class="rk">R</span>` : ""}<small>${esc(x.note)}</small>`, "co")).join("") : `<div class="none">—</div>`}</div>`;
+    }).join("")}</div></div>`;
+  }).join("");
+}
+function xBodyB(e){   // 회사 중심 (여러 그룹에 걸친 회사 먼저)
+  const F = xFlat(e), by = new Map();
+  F.forEach(x => { if (!by.has(x.name)) by.set(x.name, []); by.get(x.name).push(x); });
+  const rank = {solid: 0, news: 1, guess: 2};
+  const list = [...by.entries()].map(([name, xs]) => ({name, xs, n: new Set(xs.map(x => x.g)).size, best: Math.min(...xs.map(x => rank[x.lv])), rp: reportOf(name)}));
+  list.sort((a, b) => b.n - a.n || (!!b.rp - !!a.rp) || a.best - b.best);
+  const row = c => `<div class="lb"><div><div class="nm">${esc(c.name)}</div><div class="gs">${[...new Map(c.xs.map(x => [x.g, x])).values()].map(x => `<span style="background:${x.color}">${esc(x.gs)}</span>`).join("")}</div></div>
+    <div class="rt">${cfTag(["solid", "news", "guess"][c.best])}${c.rp ? `<a class="rk" href="?d=${c.rp.d}&c=${c.rp.c}" data-xd="${c.rp.d}" data-xc="${c.rp.c}" style="font-size:12px;padding:2px 8px">리포트 ${+c.rp.d.slice(5, 7)}/${+c.rp.d.slice(8)} →</a>` : ""}</div>
+    <div class="ds">${c.xs.map(x => `<b>${esc(x.gs)}</b> ${esc(x.part)} · ${esc(x.note)}`).join("<br>")}</div></div>`;
+  const multi = list.filter(c => c.n > 1), single = list.filter(c => c.n === 1);
+  return xKey() + `<div class="lb-h">두 그룹 이상에 걸친 회사 ${multi.length}</div>${multi.map(row).join("")}<div class="lb-h">한 그룹과 연결된 회사 ${single.length}</div>${single.map(row).join("")}`;
+}
+function xBodyC(e){   // 그룹 요약 카드 + 신호등 칩
+  const F = xFlat(e);
+  return xKey() + e.groups.map((g, gi) => {
+    const its = F.filter(x => x.g === g.name), c = k => its.filter(x => x.lv === k).length;
+    const parts = [...new Set(its.map(x => x.part))];
+    return `<details class="gc" open><summary><div class="gt"><span style="color:${g.color}">${esc(g.name)}</span><i>${its.length}곳 ▾</i></div>
+      ${g.note ? `<div class="gnote">${esc(g.note)}</div>` : ""}
+      <div class="bar"><span style="flex:${c("solid")}"></span><span style="flex:${c("news")}"></span><span style="flex:${c("guess")}"></span></div>
+      <div class="cnt"><span>확인 ${c("solid")}</span><span>보도 ${c("news")}</span><span>추정 ${c("guess")}</span></div></summary>
+      <div class="body">${parts.map(p => `<div class="pt">${esc(p)}</div><div class="chips">${its.filter(x => x.part === p).map(x => xLink(x.name, `<span>${esc(x.name)}${reportOf(x.name) ? ` <span class="rk">R</span>` : ""}</span><small>${esc(x.note)}</small>`, `chip ${x.lv}`)).join("")}</div>`).join("")}</div></details>`;
+  }).join("");
+}
 function extraSlide(d, e, i){
   const title = e.title.split("|").map(t => `<span class="nw">${esc(t)}</span>`).join(" ");
   const L = e.legend || {};
@@ -499,6 +656,14 @@ function extraSlide(d, e, i){
       if (rp) { linked++; return `<a class="xi ${lv}" href="?d=${rp.d}&c=${rp.c}" data-xd="${rp.d}" data-xc="${rp.c}">${inner}<span class="rp">리포트 보기 ${+rp.d.slice(5, 7)}/${+rp.d.slice(8)} →</span></a>`; }
       return `<div class="xi ${lv}">${inner}</div>`;
     }).join("")}</div></div>`).join("")}</div>`).join("");
+  const xv = new URLSearchParams(location.search).get("xv") || e.layout || "";
+  const body = xv === "a" ? xBodyA(e) : xv === "b" ? xBodyB(e) : xv === "c" ? xBodyC(e) : null;
+  if (body != null) return shell(d, i, `
+    <div class="tagrow"><span class="xtag">+1 특별 페이지</span><span>${esc((e.tags || []).slice(0, 3).join(" · "))}</span></div>
+    <h2 class="hl" style="font-size:30px">${title}</h2>
+    <p class="xlead">${esc(e.dek || "")}</p>${body}
+    <div class="xsrc">${esc(e.source || "")}${e.image ? ` · <a href="${esc(e.image)}" target="_blank" rel="noopener">원본 이미지 보기 ↗</a>` : ""}</div>`,
+    {foot: `특별 페이지 · ${dotDate(d.date)} · 회사 간 관계는 공개 자료 기준이며 투자 권유가 아닙니다`});
   return shell(d, i, `
     <div class="tagrow"><span class="xtag">+1 특별 페이지</span><span>${esc((e.tags || []).slice(0, 3).join(" · "))}</span></div>
     <h2 class="hl" style="font-size:30px">${title}</h2>
